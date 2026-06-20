@@ -1,0 +1,6 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # 学習用に厳しすぎるルールは緩めにしてあります。慣れてきたら有効化してOK。
+    prefer_const_constructors: false

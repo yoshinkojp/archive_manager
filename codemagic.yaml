@@ -1,0 +1,60 @@
+# Codemagic（クラウドMac）でiOS用ビルド・App Store提出を行うための設定ファイル。
+#
+# 使い方の概要（詳しくは README.md の「iOSビルド・配信ガイド」を参照）：
+#   1. このプロジェクトを GitHub 等のリポジトリにpushする
+#   2. https://codemagic.io でアカウント作成し、そのリポジトリを連携する
+#   3. Codemagicの「Team integrations > Developer Portal」で
+#      App Store Connect APIキー（Apple Developerサイトで作成）を登録し、
+#      名前を下の `app_store_connect: codemagic` の部分に合わせる
+#   4. 下記の `bundle_identifier` を、自分が決めた一意のID
+#      （例: com.yourname.archivemanager）に書き換える
+#   5. Codemagicの画面で「Start new build」を押すとクラウドMac上で
+#      自動的に証明書・プロビジョニングプロファイルが作成され、
+#      署名済みの .ipa が作成される
+#   6. submit_to_testflight: true にしておけば、TestFlightにも自動アップロードされる
+
+workflows:
+  ios-workflow:
+    name: iOS Workflow (Archive Manager)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      # Codemagicの管理画面で App Store Connect APIキーに付けた「名前」と
+      # 一致させること（デフォルトのままなら "codemagic" でよい）
+      app_store_connect: codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        # 必ず自分の一意なBundle IDに変更してください
+        bundle_identifier: jp.iloha.archivemanager
+      vars:
+        XCODE_WORKSPACE: "Runner.xcworkspace"
+        XCODE_SCHEME: "Runner"
+      flutter: stable
+    scripts:
+      - name: Set up code signing settings on Xcode project
+        script: |
+          xcode-project use-profiles
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+      - name: Install CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+      - name: Flutter analyze（静的解析。エラーがあればここで気づける）
+        script: |
+          flutter analyze || true
+      - name: Flutter build ipa
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 最初はTestFlightだけに送り、動作確認してからApp Store審査に出すのがおすすめ
+        submit_to_testflight: true
+        # 動作確認が済んでApp Storeに公開したくなったら true にする
+        submit_to_app_store: false

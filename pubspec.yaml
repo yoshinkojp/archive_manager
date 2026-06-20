@@ -1,0 +1,38 @@
+name: archive_manager
+description: "ZIP / RAR / TAR.GZ を解凍・圧縮できるシンプルなアーカイブ管理アプリ"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # ZIP / TAR / GZIP の圧縮・解凍（パスワード付きZIPにも対応）
+  archive: ^4.0.9
+
+  # iOS/Android のファイル選択ダイアログ（iCloud Drive 等からも選択可）
+  file_picker: ^11.0.2
+
+  # アプリのドキュメントフォルダ等のパスを取得
+  path_provider: ^2.1.6
+
+  # RAR の解凍（作成は非対応。ライセンスの都合で圧縮はZIPのみ対応）
+  rar: ^0.3.0
+
+  # 解凍/圧縮したファイルを他アプリに共有（メール送信や保存など）
+  share_plus: ^12.0.2
+  cross_file: ^0.3.4+2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  path: ^1.9.0
+
+flutter:
+  uses-material-design: true
